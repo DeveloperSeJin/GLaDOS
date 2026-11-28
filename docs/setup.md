@@ -36,7 +36,31 @@
       "models": [{ "id": "qwen3.5:4b", "contextWindow": 32768, "maxTokens": 4096 }] } } }
   ```
 - 출력 길이 상한(`maxTokens`)을 꼭 둔다 (v0: 상한 없는 계획 호출이 465초)
-- 확인 필요: 생각 모드 끄기, 4b의 도구 호출이 이 경로에서 잘 되는지
+- 확인 필요: 생각 모드 끄기, 4b의 도구 호출이 이 경로에서 잘 되는지 (11-28 WSL에서 bash 도구 호출 한 번 성공, 평가는 아직)
+
+### WSL에 Ollama 설치 (11-28, 개발 PC)
+- GLaDOS를 WSL에서 돌리면 Ollama도 WSL 안에 두는 편이 쉽다. 주소가 `localhost`라 `models.json`을 위와 똑같이 쓴다
+  - Windows 쪽 Ollama를 쓰려면: WSL이 NAT 모드일 때 `localhost`로 안 닿음 → Windows에서 `OLLAMA_HOST=0.0.0.0` + WSL에서 호스트 IP로 `baseUrl`을 바꿔야 함
+- 설치 (sudo 필요, systemd 서비스 `ollama`로 뜸)
+  ```bash
+  curl -fsSL https://ollama.com/install.sh | sh
+  ```
+- 컨텍스트 32k: 서비스 환경 변수는 systemd override로 넣는다 (셸의 `export`는 서비스에 안 들어감)
+  ```bash
+  sudo mkdir -p /etc/systemd/system/ollama.service.d
+  printf '[Service]\nEnvironment="OLLAMA_CONTEXT_LENGTH=32768"\n' | sudo tee /etc/systemd/system/ollama.service.d/override.conf
+  sudo systemctl daemon-reload && sudo systemctl restart ollama
+  ```
+  - KV 캐시를 아끼려면 같은 파일에 `Environment="OLLAMA_KV_CACHE_TYPE=q8_0"`, `Environment="OLLAMA_FLASH_ATTENTION=1"` 줄 추가
+- 모델 받기·확인
+  ```bash
+  ollama pull qwen3.5:4b
+  systemctl show ollama -p Environment   # OLLAMA_CONTEXT_LENGTH=32768 이 보이는지
+  ollama ps                             # 모델을 쓴 뒤 PROCESSOR 100% GPU, CONTEXT 32768 인지
+  ```
+- 모델 파일은 서비스 사용자 폴더(`/usr/share/ollama/.ollama/models`)에 저장되어 일반 사용자로는 안 보인다
+- GLaDOS 확인: `./pi-test.sh -e packages/glados --provider ollama --model qwen3.5:4b -p "say hi"`
+  - 첫 호출은 모델을 GPU에 올리느라 오래 걸림 (11-28: 97초), 그 뒤는 2초 안팎
 
 ## 4. OS
 - **Windows·맥·리눅스 모두 각 OS에서 직접 실행.** Windows에서 WSL을 쓰지 않음
