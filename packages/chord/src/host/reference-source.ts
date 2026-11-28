@@ -24,8 +24,8 @@ import { Watch, type WatchCall, type WatchEnd } from "../watch.ts";
  * Where a reference's source stands: never had a value (`unbound`: reads throw what its reference has instead),
  * following an instance's member, holding its last value while pointing at nothing (`failure` while its target is
  * failed: new watches start with it; `told`: its watches got a failure since that value, so the next is whole), failed
- * (a member its target's live variant lacks, or its compute threw when it was held: reads throw, `last` is the last
- * good value) or ended with its reference (nothing kept).
+ * (a member its target's live instance lacks (not granted), or its compute threw when it was held: reads throw, `last`
+ * is the last good value) or ended with its reference (nothing kept).
  */
 type SourceState =
 	| { readonly kind: "unbound" }
@@ -161,12 +161,12 @@ export class ReferenceSource extends Source implements Dependent {
 
 	/** The bound member changed: its dependents are marked (its frames reach the subscribers directly). */
 	invalidate(): void {
-		for (const dependent of this.dependents) dependent.invalidate();
+		this.dependents.invalidate();
 	}
 
 	/** The bound member's document was retired: its dependents carry the flag on. */
 	sourceRetired(visited: Set<Dependent>): void {
-		for (const dependent of this.dependents) dependent.sourceRetired(visited);
+		this.dependents.sourceRetired(visited);
 	}
 
 	/**
@@ -215,13 +215,30 @@ export class ReferenceSource extends Source implements Dependent {
 	}
 
 	/**
-	 * Its target's live variant lacks the member, inside a batch: reads throw `error`; watches and subscribers get one
-	 * failure call and stay open (a later instance may bring the member back, as `[["r", value]]`).
+	 * Its target's live instance lacks the member (not granted), inside a batch: reads throw `error`; watches and
+	 * subscribers get one failure call and stay open (a later instance may bring the member back, as `[["r",
+	 * value]]`).
 	 */
 	vanish(error: ChordError, context: Context): void {
 		const state = this.#state;
 		if (state.kind === "ended") return;
-		const last = state.kind === "unbound" ? undefined : this.#lastGood();
+		this.#failWith(error, state.kind === "unbound" ? undefined : this.#lastGood(), context);
+	}
+
+	/**
+	 * An admission refused its reference's caller (slice 14 §2.2), inside a batch: it keeps no value (reads throw
+	 * `error`, a watch opened now has nothing to start at); watches and subscribers get one failure call per denial and
+	 * stay open, and derives over it fail until the next allow brings a value (`[["r", value]]`). What application code
+	 * already took from it stays with that code.
+	 */
+	deny(error: ChordError, context: Context): void {
+		const state = this.#state;
+		if (state.kind === "ended" || (state.kind === "failed" && state.error === error)) return;
+		this.#failWith(error, undefined, context);
+	}
+
+	/** Fails with `error`, keeping `last` as its last good value: one failure call, and its dependents marked. */
+	#failWith(error: ChordError, last: JsonValue | undefined, context: Context): void {
 		this.#leave();
 		this.#state = { kind: "failed", error: handedOut(error), last };
 		this.#call({ kind: "failed", error }, context);
@@ -240,7 +257,7 @@ export class ReferenceSource extends Source implements Dependent {
 		const passed = this.#passed;
 		this.#passed = undefined;
 		if (passed !== undefined) for (const subscriber of [...passed]) subscriber.end(ENDED);
-		for (const dependent of this.dependents) dependent.invalidate();
+		this.dependents.invalidate();
 	}
 
 	/** Delivers a move's frame: the diff from the watches' value to the new member's. */

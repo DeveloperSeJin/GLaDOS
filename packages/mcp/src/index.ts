@@ -11,7 +11,8 @@ export {
 	validateMcpServerConfig,
 } from "./config.ts";
 export { normalizeMcpInputSchema } from "./input-schema.ts";
-export { createMcpToolName, mcpNamespace } from "./naming.ts";
+export { type McpModelContentOptions, toMcpModelContent } from "./model-content.ts";
+export { createMcpToolName, mcpNamespace, mcpServerSummary } from "./naming.ts";
 export {
 	type LimitedMcpContent,
 	limitMcpContent,
@@ -51,6 +52,7 @@ export {
 	McpTimeoutError,
 	parseJsonRpcMessage,
 } from "./protocol/jsonrpc.ts";
+export { isStatelessRevisionError } from "./protocol/stateless.ts";
 export {
 	type CancelledNotification,
 	type ClientCapabilities,
@@ -61,18 +63,22 @@ export {
 	type ListResourcesResult,
 	type ListResourceTemplatesResult,
 	type ListToolsResult,
+	type LoggingLevel,
+	type McpProtocolMode,
 	type ProgressNotification,
 	type ReadResourceResult,
 	type Resource,
 	type ResourceTemplate,
 	type Root,
 	type ServerCapabilities,
+	STATELESS_PROTOCOL_VERSION,
 	SUPPORTED_PROTOCOL_VERSIONS,
 	type SupportedProtocolVersion,
 	type Tool,
 	type ToolAnnotations,
 	type ToolExecution,
 } from "./protocol/types.ts";
+export { createMcpResultSchema } from "./result-schema.ts";
 export {
 	type McpPipe,
 	type McpPipeHandlers,
