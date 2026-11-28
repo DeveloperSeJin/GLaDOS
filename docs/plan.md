@@ -55,7 +55,7 @@
    - 실험 서버 감시 에이전트(rpm-agent → glados-agent) 유지, 공유 서버에도 상주 허용
    - 매일 자동 push는 설정에서 켜면 미리 받은 허락
 10. **11-28: 화면은 프로젝트 중심, GLaDOS 모양(어두운 화면만)** — 왼쪽 메뉴 오늘 · 검색 · 프로젝트 · 설정, 프로젝트 탭 개요 · 연구노트 · 실험 · 할 일, 입력창은 모든 화면 아래 하나 (`design.md` 8장, 화면 v4). 같은 날 프로젝트 문서를 기능별 8개로 합침 (`README.md`)
-11. **11-28: 고치는 방식 = Pi 포크 + `packages/glados`** (아래 5장의 c안). Pi `main` 071c1e0(1.5.2)에서 포크하고 원래 저장소는 `upstream` remote로 둠. 이름·설정 폴더는 `piConfig`(glados, `.glados`) + `bin`(glados). GLaDOS 코드는 `packages/glados`(Pi 확장 패키지)에서 시작하고, 확장으로 안 되는 코어(루프 등)만 Pi 코드를 직접 고치며 고친 곳을 기록. 저장소는 연구원님 PC의 WSL `~/workspace/code/GLaDOS`, 이후 개발은 Claude Code로 (`CLAUDE.md`). Research PM 코드는 저장소에 넣지 않음 (`record.md`·`servers.md`를 기준으로 구현)
+11. **11-28: 고치는 방식 = Pi 포크 + `packages/glados`** (아래 5장의 c안). Pi `main` 071c1e0(1.5.2)에서 포크하고 원래 저장소는 `upstream` remote로 둠. 이름·설정 폴더는 `piConfig`(glados, `.glados`) + `bin`(glados). GLaDOS 코드는 `packages/glados`(Pi 확장 패키지)에서 시작하고, 확장으로 안 되는 코어(루프 등)만 Pi 코드를 직접 고치며 고친 곳을 기록. 저장소는 연구원님 PC의 WSL `~/workspace/code/GLaDOS`, 이후 개발은 Claude Code로 (`CLAUDE.md`). Research PM 코드는 저장소에 넣지 않음 (`record.md`·`servers.md`를 기준으로 구현). 같은 날 upstream `main` 356d346e4(1.7.0)를 merge (충돌 없음), Pi 코어는 아직 고친 곳 없음 (`packages/coding-agent/package.json`의 이름·`bin`만)
 
 ## 5. 아직 정할 것
 

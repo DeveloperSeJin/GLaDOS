@@ -23,7 +23,7 @@
 
 ## 저장소
 
-- Pi 원본은 `upstream` remote (포크 기준 `main` 071c1e0, 1.5.2). Pi 새 버전은 upstream에서 merge
+- Pi 원본은 `upstream` remote (포크 기준 `main` 071c1e0, 1.5.2 → 11-28에 356d346e4, 1.7.0 merge). Pi 새 버전은 upstream에서 merge
 - GLaDOS 코드는 `packages/glados/` (Pi 확장 패키지, `packages/glados/README.md`). Pi 코어(`packages/agent`, `packages/coding-agent` 등)는 확장으로 안 될 때만 고치고, 고친 곳을 `docs/plan.md`에 적는다 (upstream merge 때문)
 - 이름: `packages/coding-agent/package.json`의 `piConfig` = `glados` / `.glados`, 실행 파일 `glados`. Pi 원래 README는 `PI-README.md`
 - Pi 개발 규칙(코드 스타일, erasable TypeScript, `npm run check`, 테스트 돌리는 법, 의존성 보안)은 `AGENTS.md`를 따른다. 말하는 언어만 위 규칙(한국어)
@@ -50,7 +50,7 @@
 
 ## 다음 순서 (`docs/plan.md` 6장)
 
-1. 포크 마무리: `npm install --ignore-scripts` → `npm run build`(모델 데이터 받기 + 빌드) → `npm run check` 통과 → `./pi-test.sh -e packages/glados`로 확인 → 첫 커밋 (연구원님 허락 뒤)
+1. ~~포크 마무리~~ (11-28 끝: upstream 1.7.0 merge, `npm run check` 통과, 로컬 모델 `say hi` 확인). merge 뒤에는 `npm ci --ignore-scripts` → `npm run build` → `npm run check`
 2. 기준선: 고치지 않은 상태로 `docs/experiment.md` 6장 평가 사례를 사례마다 3번 (`docs/setup.md` 8장 시나리오 12의 json 모드)
 3. GLaDOS답게: 페르소나·영어 속말·화면 번역, 평가 스크립트
 4. 볼트: 구조·양방향 동기화·tasks.md·연구노트 (AI 없이 동작)
