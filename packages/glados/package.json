@@ -1,0 +1,18 @@
+{
+	"name": "@glados/extension",
+	"private": true,
+	"version": "0.0.1",
+	"type": "module",
+	"description": "GLaDOS: experiment assistant extension for the Pi coding agent",
+	"scripts": {
+		"clean": "echo 'nothing to clean'",
+		"build": "echo 'nothing to build'",
+		"check": "echo 'checked by the root npm run check'",
+		"test": "node --test test/*.test.ts"
+	},
+	"pi": {
+		"extensions": [
+			"./src/index.ts"
+		]
+	}
+}
